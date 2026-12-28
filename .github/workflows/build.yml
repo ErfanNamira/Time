@@ -21,15 +21,17 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
-        with:
-          # Check out the branch tip instead of the run's pinned commit SHA.
-          # GitHub only allows fetching a commit SHA while it is the tip of a
-          # ref; if main moves (or is force-pushed) between "Run workflow"
-          # and this step, fetching the pinned SHA fails with
-          # "couldn't find remote ref <sha>". Manual builds always want the
-          # latest branch state anyway.
-          ref: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          # Plain git clone instead of actions/checkout. actions/checkout
+          # cannot fetch SHA-256 repositories (it runs "git init" on the
+          # runner - which defaults to SHA-1 - and then fetches, producing
+          # "fatal: mismatched algorithms: client sha1; server sha256").
+          # A normal clone negotiates the object format and works with both
+          # SHA-1 and SHA-256 repositories.
+          git clone --depth 1 \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git log -1 --oneline
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5

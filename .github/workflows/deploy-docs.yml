@@ -21,13 +21,15 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          # Branch tip instead of the run's pinned SHA - see the comment in
-          # build.yml ("couldn't find remote ref" when main moves between
-          # trigger and checkout).
-          ref: ${{ github.event.repository.default_branch }}
+      - name: Check out the repository
+        run: |
+          # Plain git clone instead of actions/checkout: SHA-256 repositories
+          # cannot be fetched by actions/checkout ("mismatched algorithms:
+          # client sha1; server sha256"); a normal clone negotiates the
+          # object format. See the comment in build.yml.
+          git clone --depth 1 \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git log -1 --oneline
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
