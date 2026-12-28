@@ -23,6 +23,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Branch tip instead of the run's pinned SHA - see the comment in
+          # build.yml ("couldn't find remote ref" when main moves between
+          # trigger and checkout).
+          ref: ${{ github.event.repository.default_branch }}
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
