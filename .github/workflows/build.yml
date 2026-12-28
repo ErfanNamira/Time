@@ -1,16 +1,20 @@
 # Manual Windows build for Time.
 #
 # This workflow runs ONLY when triggered manually (workflow_dispatch).
-# It never runs on push/PR/schedule and never publishes a release.
+# It never runs on push/PR/schedule. It runs the tests, builds the
+# executable with PyInstaller, uploads it as an artifact, and publishes
+# (or refreshes) a GitHub Release tagged with the app version (v0.1.0).
+#
 # Artifact download: repository -> Actions -> "Build Windows Executable"
 # -> pick a run -> scroll to Artifacts -> "Time-Windows-x64".
+# Release download:  repository -> Releases -> "Time vX.Y.Z".
 name: Build Windows Executable
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -46,10 +50,42 @@ jobs:
           }
           Write-Host "Built dist/Time.exe ($((Get-Item 'dist/Time.exe').Length) bytes)"
 
-      - name: Upload the executable
+      - name: Read the application version
+        id: version
+        shell: pwsh
+        run: |
+          $content = Get-Content src/time_app/__init__.py -Raw
+          if ($content -notmatch '__version__ = "([0-9]+\.[0-9]+\.[0-9]+)"') {
+            Write-Error "Could not read a valid __version__ from src/time_app/__init__.py"
+            exit 1
+          }
+          $version = $Matches[1]
+          Write-Host "Application version: $version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Upload the executable as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: Time-Windows-x64
           path: dist/Time.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish the tagged release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $tag = "v$env:VERSION"
+          gh release create $tag "dist/Time.exe#Time.exe (Windows x64)" `
+              --title "Time $tag" --latest --generate-notes
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "Release $tag already exists - refreshing its assets."
+            gh release upload $tag "dist/Time.exe#Time.exe (Windows x64)" --clobber
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Could not update release $tag."
+              exit 1
+            }
+          }
+          Write-Host "Published $tag with Time.exe"

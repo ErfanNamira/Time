@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "timetray"
-version = "1.0.0"
+version = "0.1.0"
 description = "Time — Schedule your power. Reclaim your time. A Windows tray utility that schedules sleep and shutdown."
 readme = "README.md"
 requires-python = ">=3.12"

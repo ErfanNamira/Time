@@ -70,17 +70,19 @@ Window and tray screenshots will be added with the first tagged release.
 
 ## Installation
 
-### Get the executable (manual CI build)
+### Get the executable (manual CI build → tagged release)
 
-There are no prebuilt releases on this repository. The Windows executable is
-produced by a **manually triggered** GitHub Actions workflow:
+The Windows executable is built by a **manually triggered** GitHub Actions
+workflow, which also publishes it as a **GitHub Release tagged with the app
+version** (currently `v0.1.0`). To produce the release:
 
 1. Open the repository on GitHub and go to **Actions**.
 2. Select **Build Windows Executable** in the workflow list.
 3. Click **Run workflow** → **Run workflow** (branch: `main`).
-4. When the run finishes, open it and download the artifact
-   **`Time-Windows-x64`** (you must be signed in to GitHub to download
-   artifacts).
+4. When the run finishes, the executable is available two ways:
+   - **Releases** (`v0.1.0` → `Time.exe`) — no GitHub login required to
+     download; or
+   - the run's artifact **`Time-Windows-x64`** (login required).
 5. Extract `Time.exe` anywhere and run it — it starts directly in the
    system tray. No installation, no admin rights.
 
@@ -137,8 +139,12 @@ by design — nothing runs automatically on push, PR, schedule, or release:
 
 - **`build.yml` — Build Windows Executable**: runs the full test suite on a
   Windows runner (power operations mocked; CI never suspends or shuts down
-  the runner), builds with PyInstaller, verifies `Time.exe` exists, and
-  uploads it as the artifact `Time-Windows-x64`.
+  the runner), builds with PyInstaller, verifies `Time.exe` exists, uploads
+  it as the artifact `Time-Windows-x64`, and publishes it as a **GitHub
+  Release tagged with the app version** (e.g. `v0.1.0`) — re-running the
+  workflow for the same version refreshes that release's assets instead of
+  duplicating it. The version is read from
+  [`src/time_app/__init__.py`](src/time_app/__init__.py).
 - **`deploy-docs.yml` — Deploy Documentation**: builds the MkDocs Material
   site and publishes it to GitHub Pages. Before the first run, enable Pages
   in the repository settings (**Settings → Pages → Source: GitHub Actions**).

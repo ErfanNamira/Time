@@ -24,10 +24,11 @@ rights and works entirely offline.
 - **Light/Dark/System themes**, 12- or 24-hour clock.
 - **Open source** — MIT licensed; the repository is named *TimeTray*.
 
-!!! note "No published releases (yet)"
-    There are no prebuilt releases attached to the repository. The Windows
-    executable `Time.exe` is produced by a **manually triggered** build on the
-    repository's Actions page — see [Installation](installation.md) for the
+!!! note "Releases are built manually"
+    `Time.exe` is not committed to the repository. Running the
+    **Build Windows Executable** workflow from the repository's Actions page
+    builds it **and publishes it as a GitHub Release tagged with the app
+    version** (e.g. `v0.1.0`). See [Installation](installation.md) for the
     step-by-step.
 
 ## Where to go next

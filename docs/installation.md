@@ -19,11 +19,12 @@ it running.
     PyPI is not this app. `pip` is only used to install the *dependencies*
     when building or running from source.
 
-## Option 1 — Download the executable from the build workflow
+## Option 1 — Download the executable (release or build workflow)
 
-There are no published releases. Instead, a **manually triggered** GitHub
-Actions workflow builds `Time.exe` on a Windows runner: it runs the test suite
-and PyInstaller, then uploads a build artifact.
+A **manually triggered** GitHub Actions workflow builds `Time.exe` on a
+Windows runner — it runs the test suite and PyInstaller, uploads a build
+artifact, **and publishes the executable as a GitHub Release tagged with the
+app version** (e.g. `v0.1.0`).
 
 Step by step:
 
@@ -31,16 +32,21 @@ Step by step:
 2. In the left sidebar, select the **"Build Windows Executable"** workflow.
 3. Click the **Run workflow** button, pick the branch you want (usually the
    default branch), and confirm. The build starts.
-4. Wait for the run to finish (a few minutes). Click the finished run to open
-   its summary page.
-5. Scroll to the **Artifacts** section and download **`Time-Windows-x64`**.
-6. Extract the archive to a folder of your choice — for example
-   `C:\Tools\Time\` — and run `Time.exe`.
+4. When the run finishes, get the executable from the
+   **Releases** page: download `Time.exe` from the release tagged with the
+   current app version (no GitHub login needed).
+   Alternatively, open the finished run and download the **`Time-Windows-x64`**
+   artifact from the **Artifacts** section — but artifacts require being
+   signed in to GitHub and expire after 30 days.
+5. Put `Time.exe` in a folder of your choice — for example
+   `C:\Tools\Time\` — and run it.
 
-!!! note "You must be logged into GitHub"
+!!! tip "Re-running the workflow"
 
-    Build artifacts can only be downloaded while you are signed in to a GitHub
-    account. If the download button is missing, log in first.
+    Re-running the build for the same app version refreshes that version's
+    release assets instead of creating duplicates. Bumping
+    `__version__` in `src/time_app/__init__.py` produces the next tag
+    (e.g. `v0.2.0`).
 
 !!! tip "Antivirus / SmartScreen"
 
